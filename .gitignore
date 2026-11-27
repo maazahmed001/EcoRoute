@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Testing & caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Database & generated runtime outputs
+*.db
+*.sqlite3
+
+# OS / Editor / Office temp files
+.DS_Store
+Thumbs.db
+~$*.docx
+~$*.xlsx
+.vscode/
+
+# Blank university template (keep local only)
+PROPOSAL-NALAB.docx
