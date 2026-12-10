@@ -5,7 +5,7 @@
 **Course:** Numerical Analysis (`GSL-321`) — Class `BSE-7(A)`  
 **Institution:** Department of Software Engineering, Bahria University (Karachi Campus)  
 **Instructors:** Engr. Adnan Ur Rehman (Course) & Engr. Hashim Raza (Lab)  
-**Project Board:** [GitHub Projects](https://github.com/maazahmed001/EcoRoute/projects)
+**Project Board:** [GitHub Projects (36 Tickets / 6 Milestones)](https://github.com/users/maazahmed001/projects/1)
 
 ---
 
