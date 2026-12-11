@@ -203,7 +203,7 @@ def render_integration_page(
         template="plotly_white",
         height=420,
     )
-    st.plotly_chart(fig_power, use_container_width=True)
+    st.plotly_chart(fig_power, width="stretch")
 
     # 2. Shaded Area Numerical Integration Plot
     st.subheader("2. Shaded-Area Integration Visualizer (Distance & Energy)")
@@ -260,7 +260,7 @@ def render_integration_page(
         template="plotly_white",
         height=360,
     )
-    st.plotly_chart(fig_area, use_container_width=True)
+    st.plotly_chart(fig_area, width="stretch")
 
     # 3. 4-Method Comparison Table (Labs 9 & 10)
     st.subheader("3. 4-Method Integration Comparison Table (Labs 9–10)")
@@ -271,7 +271,7 @@ def render_integration_page(
             + ", ".join(fallbacks)
             + "."
         )
-    st.dataframe(ctx["comparison_df"], use_container_width=True, hide_index=True)
+    st.dataframe(ctx["comparison_df"], width="stretch", hide_index=True)
 
     st.success(
         f"Across the {pm['distance_km']:.2f} km drive cycle, regenerative braking recovered "

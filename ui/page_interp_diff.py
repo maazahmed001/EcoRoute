@@ -252,7 +252,7 @@ def render_interp_diff_page(
         template="plotly_white",
         height=400,
     )
-    st.plotly_chart(fig_speed, use_container_width=True)
+    st.plotly_chart(fig_speed, width="stretch")
 
     # 2. Arbitrary Timestamp Query & Difference Tables (Lab 6 & Lab 7)
     st.subheader("2. Interactive Timestamp Query & Difference Tables (Labs 6–7)")
@@ -267,11 +267,11 @@ def render_interp_diff_page(
         ["Divided Difference Table (Lab 7)", "Forward Difference Δ Table (Lab 6)", "Backward Difference ∇ Table (Lab 6)"]
     )
     with tab_dd:
-        st.dataframe(ctx["divided_diff_table_df"], use_container_width=True)
+        st.dataframe(ctx["divided_diff_table_df"], width="stretch")
     with tab_fwd:
-        st.dataframe(ctx["forward_table_df"], use_container_width=True)
+        st.dataframe(ctx["forward_table_df"], width="stretch")
     with tab_bwd:
-        st.dataframe(ctx["backward_table_df"], use_container_width=True)
+        st.dataframe(ctx["backward_table_df"], width="stretch")
 
     # 3. Instantaneous Acceleration dv/dt Plot (Lab 8)
     st.subheader("3. Instantaneous Acceleration a(t) = dv/dt (Lab 8)")
@@ -322,7 +322,7 @@ def render_interp_diff_page(
         template="plotly_white",
         height=380,
     )
-    st.plotly_chart(fig_accel, use_container_width=True)
+    st.plotly_chart(fig_accel, width="stretch")
 
     st.success(
         f"Resampled {len(t_raw)} uneven timestamps onto {len(ctx['t_uniform'])} uniform "
