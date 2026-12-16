@@ -10,7 +10,13 @@ Implements SRS FR-03 and FR-04 without black-box interpolation libraries:
 from __future__ import annotations
 
 import math
+import numbers
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+
+def _is_scalar_query(x_q: Any) -> bool:
+    """Return True if x_q is a real scalar (including NumPy scalars) and not a bool."""
+    return isinstance(x_q, numbers.Real) and not isinstance(x_q, bool)
 
 from ecoroute_core.types import InterpolationResult
 
@@ -193,7 +199,7 @@ def newton_forward(
     table = forward_difference_table(y_list)
     top_diffs = [float(table[0][k]) for k in range(len(x_list))]
 
-    if isinstance(x_q, (int, float)):
+    if _is_scalar_query(x_q):
         val, u = _eval_newton_forward_scalar(x_list[0], h, top_diffs, float(x_q))
         return InterpolationResult(
             method="newton_forward",
@@ -236,7 +242,7 @@ def newton_backward(
     n = len(x_list)
     bottom_diffs = [float(table[n - 1][k]) for k in range(n)]
 
-    if isinstance(x_q, (int, float)):
+    if _is_scalar_query(x_q):
         val, u = _eval_newton_backward_scalar(x_list[-1], h, bottom_diffs, float(x_q))
         return InterpolationResult(
             method="newton_backward",
@@ -326,7 +332,7 @@ def newton_divided_diff(
     x_list, y_list = _validate_xy_nodes(x, y, min_points=2)
     is_global = window is None or window >= len(x_list)
 
-    if isinstance(x_q, (int, float)):
+    if _is_scalar_query(x_q):
         q_val = float(x_q)
         wx, wy = _select_window(x_list, y_list, q_val, window)
         table = divided_difference_table(wx, wy)
@@ -415,7 +421,7 @@ def lagrange_interpolate(
     x_list, y_list = _validate_xy_nodes(x, y, min_points=2)
     is_global = window is None or window >= len(x_list)
 
-    if isinstance(x_q, (int, float)):
+    if _is_scalar_query(x_q):
         q_val = float(x_q)
         wx, wy = _select_window(x_list, y_list, q_val, window)
         val, weights = _eval_lagrange_scalar(wx, wy, q_val)
@@ -563,9 +569,15 @@ def compare_windowed_vs_global(
     win_vals = list(windowed.value)
     glob_vals = list(global_res.value)
 
+    finite_glob = [g for g in glob_vals if math.isfinite(g)]
+    overflow_detected = len(finite_glob) != len(glob_vals)
+    if overflow_detected:
+        glob_overshoot = math.inf
+        max_diff = math.inf
+    else:
+        glob_overshoot = max(0.0, max(glob_vals) - raw_max, raw_min - min(glob_vals))
+        max_diff = max(abs(a - b) for a, b in zip(win_vals, glob_vals))
     win_overshoot = max(0.0, max(win_vals) - raw_max, raw_min - min(win_vals))
-    glob_overshoot = max(0.0, max(glob_vals) - raw_max, raw_min - min(glob_vals))
-    max_diff = max(abs(a - b) for a, b in zip(win_vals, glob_vals))
 
     return {
         "t_uniform": t_grid,
@@ -574,8 +586,9 @@ def compare_windowed_vs_global(
         "window_size": window,
         "global_degree": len(t_global_nodes) - 1,
         "global_subsampled": subsampled,
+        "global_overflow": overflow_detected,
         "windowed_max_overshoot": win_overshoot,
         "global_max_overshoot": glob_overshoot,
         "max_abs_difference": max_diff,
-        "runge_detected": glob_overshoot > max(5.0, 2.0 * win_overshoot),
+        "runge_detected": overflow_detected or glob_overshoot > max(5.0, 2.0 * win_overshoot),
     }

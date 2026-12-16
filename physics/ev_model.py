@@ -28,12 +28,14 @@ class RuntimeModifiers:
     grade_pct: float = 0.0  # road slope in % (rise/run * 100); positive = uphill
 
     def __post_init__(self) -> None:
-        if self.payload_kg < 0.0:
-            raise ValueError(f"payload_kg must be >= 0, got {self.payload_kg}.")
-        if self.ac_power_kw is not None and self.ac_power_kw < 0.0:
-            raise ValueError(f"ac_power_kw override must be >= 0, got {self.ac_power_kw}.")
-        if not (-30.0 <= self.grade_pct <= 30.0):
-            raise ValueError(f"grade_pct must be within [-30, 30]%, got {self.grade_pct}.")
+        if not math.isfinite(self.payload_kg) or self.payload_kg < 0.0:
+            raise ValueError(f"payload_kg must be finite and >= 0, got {self.payload_kg}.")
+        if self.ac_power_kw is not None and (not math.isfinite(self.ac_power_kw) or self.ac_power_kw < 0.0):
+            raise ValueError(f"ac_power_kw override must be finite and >= 0, got {self.ac_power_kw}.")
+        if not math.isfinite(self.headwind_kmh):
+            raise ValueError(f"headwind_kmh must be finite, got {self.headwind_kmh}.")
+        if not math.isfinite(self.grade_pct) or not (-30.0 <= self.grade_pct <= 30.0):
+            raise ValueError(f"grade_pct must be finite and within [-30, 30]%, got {self.grade_pct}.")
 
 
 @dataclass(frozen=True)
@@ -55,6 +57,19 @@ class EVProfile:
     def __post_init__(self) -> None:
         if not str(self.name).strip():
             raise ValueError("EVProfile name must be non-empty.")
+        numeric_fields = {
+            "battery_capacity_kwh": self.battery_capacity_kwh,
+            "mass_kg": self.mass_kg,
+            "drag_coeff": self.drag_coeff,
+            "frontal_area_m2": self.frontal_area_m2,
+            "rolling_resistance": self.rolling_resistance,
+            "drive_efficiency": self.drive_efficiency,
+            "regen_efficiency": self.regen_efficiency,
+            "ac_power_kw": self.ac_power_kw,
+        }
+        for fname, fval in numeric_fields.items():
+            if not math.isfinite(float(fval)):
+                raise ValueError(f"{fname} must be finite, got {fval}.")
         if self.battery_capacity_kwh <= 0.0:
             raise ValueError(f"battery_capacity_kwh must be > 0, got {self.battery_capacity_kwh}.")
         if self.mass_kg <= 200.0:
@@ -209,8 +224,13 @@ def compute_instantaneous_power(
     eff_mass = profile.mass_kg + mod.payload_kg
     eff_ac_kw = profile.ac_power_kw if mod.ac_power_kw is None else mod.ac_power_kw
 
-    v_ms = max(0.0, float(speed_kmh)) / 3.6
+    speed_f = float(speed_kmh)
     a_ms2 = float(accel_ms2)
+    if not math.isfinite(speed_f) or not math.isfinite(a_ms2):
+        raise ValueError(
+            f"speed_kmh and accel_ms2 must be finite (got speed={speed_kmh}, accel={accel_ms2})."
+        )
+    v_ms = max(0.0, speed_f) / 3.6
     v_wind_ms = mod.headwind_kmh / 3.6
     theta = math.atan(mod.grade_pct / 100.0)
 

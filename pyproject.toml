@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=65.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecoroute"
+version = "2.0.0"
+description = "Electric Vehicle (EV) Battery & Range Predictor powered by from-scratch Python numerical analysis algorithms (GSL-321 Labs 1-14)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit>=1.32.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "sympy>=1.12",
+    "plotly>=5.20.0",
+    "matplotlib>=3.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "slow: tests that take longer than 1s",
+    "sympy: verification tests benchmarked against SymPy exact solutions",
+]
+filterwarnings = [
+    "error::RuntimeWarning",
+]

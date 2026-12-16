@@ -1,5 +1,17 @@
-"""EV physical modeling package."""
+"""EV physical modeling & multi-cell battery pack package."""
 
+from physics.battery_pack import (
+    MAX_PACK_CELLS,
+    MIN_PACK_CELLS,
+    PACK_SCENARIOS,
+    BatteryPackSolution,
+    BatteryPackSpec,
+    assemble_balancing_network,
+    is_strictly_diagonally_dominant,
+    make_pack_spec,
+    solve_battery_pack,
+    solve_custom_linear_system,
+)
 from physics.ev_model import (
     AIR_DENSITY_KG_M3,
     BYD_ATTO_3,
@@ -30,6 +42,16 @@ __all__ = [
     "compute_instantaneous_power",
     "compute_power_profile",
     "steady_state_power_kw",
-    "steady_state_wh_per_km",
     "steady_state_range_km",
+    "steady_state_wh_per_km",
+    "MIN_PACK_CELLS",
+    "MAX_PACK_CELLS",
+    "PACK_SCENARIOS",
+    "BatteryPackSpec",
+    "BatteryPackSolution",
+    "is_strictly_diagonally_dominant",
+    "make_pack_spec",
+    "assemble_balancing_network",
+    "solve_battery_pack",
+    "solve_custom_linear_system",
 ]

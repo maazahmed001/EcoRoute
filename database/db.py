@@ -10,6 +10,7 @@ Implements SRS Section 7, FR-01, FR-14, and NFR-11:
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -159,6 +160,19 @@ def validate_ev_profile_fields(
     eta_drive = float(drive_efficiency)
     eta_regen = float(regen_efficiency)
     ac_kw = float(ac_power_kw)
+
+    for fname, fval in [
+        ("battery_capacity_kwh", cap),
+        ("mass_kg", mass),
+        ("drag_coeff", cd),
+        ("frontal_area_m2", area),
+        ("rolling_resistance", crr),
+        ("drive_efficiency", eta_drive),
+        ("regen_efficiency", eta_regen),
+        ("ac_power_kw", ac_kw),
+    ]:
+        if not math.isfinite(fval):
+            raise ValueError(f"{fname} must be finite, got {fval}.")
 
     if cap <= 0:
         raise ValueError(f"battery_capacity_kwh must be > 0, got {cap}.")
@@ -463,6 +477,18 @@ class EcoRouteDB:
         duration_sec: float,
     ) -> int:
         """Insert a driving trip record linked to an EV profile."""
+        clean_trip = str(trip_name).strip()
+        clean_source = str(source_filename).strip()
+        pts = int(raw_point_count)
+        dur = float(duration_sec)
+        if not clean_trip:
+            raise ValueError("trip_name must be non-empty.")
+        if not clean_source:
+            raise ValueError("source_filename must be non-empty.")
+        if pts < 4:
+            raise ValueError(f"raw_point_count must be >= 4, got {pts}.")
+        if not math.isfinite(dur) or dur <= 0.0:
+            raise ValueError(f"duration_sec must be finite and > 0, got {dur}.")
         with self.connect() as conn:
             cur = conn.execute(
                 """
@@ -472,10 +498,10 @@ class EcoRouteDB:
                 """,
                 (
                     int(profile_id),
-                    str(trip_name).strip(),
-                    str(source_filename).strip(),
-                    int(raw_point_count),
-                    float(duration_sec),
+                    clean_trip,
+                    clean_source,
+                    pts,
+                    dur,
                 ),
             )
             return int(cur.lastrowid)
@@ -595,6 +621,9 @@ class EcoRouteDB:
         propagated_error_pct: float,
     ) -> int:
         """Persist a completed simulation run for reproducibility and history comparison."""
+        h_val = float(step_size_h)
+        if not math.isfinite(h_val) or h_val <= 0.0:
+            raise ValueError(f"step_size_h must be finite and > 0, got {step_size_h}.")
         with self.connect() as conn:
             cur = conn.execute(
                 """

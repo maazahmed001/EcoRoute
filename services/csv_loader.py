@@ -132,7 +132,7 @@ def _parse_finite_float(raw_value: str, field_name: str, row_num: int) -> float:
         ) from exc
     if not math.isfinite(val):
         raise ValueError(f"Row {row_num}: non-finite value '{text}' for '{field_name}'.")
-    return val
+    return 0.0 if val == 0.0 else val
 
 
 def load_drive_cycle_csv(

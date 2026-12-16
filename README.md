@@ -41,6 +41,21 @@
 * **GitHub Project Board Plan:** [`docs/GitHub_Project_Board.md`](docs/GitHub_Project_Board.md)
 
 ## Tech Stack
-* **Frontend:** Streamlit, Plotly, Matplotlib
-* **Backend & Numerical Engine:** Python 3.11+, custom `ecoroute_core` package, NumPy, Pandas, SymPy
+* **Frontend:** Streamlit, Plotly, Matplotlib — custom **Volt Paper & Graphite Telemetry** design system (`ui/styles.css`, `ui/design_system.py`)
+* **Backend & Numerical Engine:** Python 3.10+, custom `ecoroute_core` package, NumPy, Pandas, SymPy
 * **Database & QA:** SQLite (`sqlite3`), Pytest
+
+---
+
+## Quickstart & Testing
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Launch the 7-page interactive Streamlit dashboard
+streamlit run app.py
+
+# 3. Run the complete SymPy-benchmarked Pytest QA suite (Labs 2-14 + Design System + Edge Cases)
+python -m pytest -v
+```

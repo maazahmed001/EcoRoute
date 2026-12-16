@@ -1,4 +1,4 @@
-"""Application services package (CSV ingestion, pipeline orchestration)."""
+"""Application services package (CSV ingestion, pipeline orchestration, report export)."""
 
 from services.csv_loader import (
     DEFAULT_DATA_DIR,
@@ -12,6 +12,11 @@ from services.csv_loader import (
     load_sample_dataset,
     parse_csv_string,
 )
+from services.pipeline import (
+    export_summary_markdown,
+    export_telemetry_csv,
+    run_full_simulation,
+)
 
 __all__ = [
     "DEFAULT_DATA_DIR",
@@ -24,4 +29,7 @@ __all__ = [
     "load_drive_cycle_csv",
     "load_sample_dataset",
     "parse_csv_string",
+    "run_full_simulation",
+    "export_telemetry_csv",
+    "export_summary_markdown",
 ]
