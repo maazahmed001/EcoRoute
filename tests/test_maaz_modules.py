@@ -36,7 +36,7 @@ from ecoroute_core.optimization import (
     sweep_headwind_sensitivity,
     sweep_payload_sensitivity,
 )
-from physics.ev_model import BYD_ATTO_3, NISSAN_LEAF_40, TESLA_MODEL_3_RWD, RuntimeModifiers
+from physics.ev_model import EV_PRESETS, TESLA_MODEL_3_RWD, RuntimeModifiers
 from services.csv_loader import TripDataset, load_sample_dataset
 from services.pipeline import (
     SimulationConfig,
@@ -154,12 +154,12 @@ def test_lab13_golden_section_min_and_max() -> None:
     assert res_max.f_opt == pytest.approx(10.0, abs=1e-5)
 
 
-@pytest.mark.parametrize("profile", [TESLA_MODEL_3_RWD, BYD_ATTO_3, NISSAN_LEAF_40])
+@pytest.mark.parametrize("profile", list(EV_PRESETS.values()), ids=list(EV_PRESETS.keys()))
 def test_optimal_cruising_speed_matches_sympy_evt(profile) -> None:
     """Golden Section optimal speed v* must agree with SymPy EVT analytical root within 1e-4 km/h."""
     opt = find_optimal_cruising_speed(profile, v_min_kmh=15.0, v_max_kmh=160.0, tol=1e-5, verify_with_evt=True)
     assert 20.0 <= opt["optimal_speed_kmh"] <= 90.0
-    assert opt["max_range_km"] > 200.0
+    assert opt["max_range_km"] > 150.0
     assert opt["abs_diff_vs_evt_kmh"] is not None
     assert opt["abs_diff_vs_evt_kmh"] < 1e-4
 

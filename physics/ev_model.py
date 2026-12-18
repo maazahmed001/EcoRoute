@@ -160,10 +160,164 @@ NISSAN_LEAF_40 = EVProfile(
     is_preset=True,
 )
 
+TESLA_MODEL_Y_LR = EVProfile(
+    name="Tesla Model Y Long Range",
+    battery_capacity_kwh=75.0,
+    mass_kg=1979.0,
+    drag_coeff=0.23,
+    frontal_area_m2=2.55,
+    rolling_resistance=0.0085,
+    drive_efficiency=0.91,
+    regen_efficiency=0.68,
+    ac_power_kw=1.4,
+    is_preset=True,
+)
+
+BYD_SEAL_EXTENDED = EVProfile(
+    name="BYD Seal Extended Range",
+    battery_capacity_kwh=82.5,
+    mass_kg=2055.0,
+    drag_coeff=0.219,
+    frontal_area_m2=2.27,
+    rolling_resistance=0.0085,
+    drive_efficiency=0.90,
+    regen_efficiency=0.65,
+    ac_power_kw=1.3,
+    is_preset=True,
+)
+
+BYD_DOLPHIN = EVProfile(
+    name="BYD Dolphin",
+    battery_capacity_kwh=44.9,
+    mass_kg=1405.0,
+    drag_coeff=0.29,
+    frontal_area_m2=2.24,
+    rolling_resistance=0.0095,
+    drive_efficiency=0.88,
+    regen_efficiency=0.60,
+    ac_power_kw=1.2,
+    is_preset=True,
+)
+
+MG4_EV_EXTENDED = EVProfile(
+    name="MG4 EV Extended Range",
+    battery_capacity_kwh=64.0,
+    mass_kg=1685.0,
+    drag_coeff=0.27,
+    frontal_area_m2=2.34,
+    rolling_resistance=0.0092,
+    drive_efficiency=0.89,
+    regen_efficiency=0.62,
+    ac_power_kw=1.3,
+    is_preset=True,
+)
+
+DEEPAL_L07 = EVProfile(
+    name="Deepal L07 (Changan)",
+    battery_capacity_kwh=66.8,
+    mass_kg=1735.0,
+    drag_coeff=0.215,
+    frontal_area_m2=2.26,
+    rolling_resistance=0.0088,
+    drive_efficiency=0.90,
+    regen_efficiency=0.64,
+    ac_power_kw=1.3,
+    is_preset=True,
+)
+
+HYUNDAI_IONIQ_5_LR = EVProfile(
+    name="Hyundai Ioniq 5 Long Range",
+    battery_capacity_kwh=77.4,
+    mass_kg=1985.0,
+    drag_coeff=0.288,
+    frontal_area_m2=2.60,
+    rolling_resistance=0.0090,
+    drive_efficiency=0.90,
+    regen_efficiency=0.66,
+    ac_power_kw=1.4,
+    is_preset=True,
+)
+
+KIA_EV6_GT_LINE = EVProfile(
+    name="Kia EV6 GT-Line",
+    battery_capacity_kwh=77.4,
+    mass_kg=2015.0,
+    drag_coeff=0.28,
+    frontal_area_m2=2.52,
+    rolling_resistance=0.0090,
+    drive_efficiency=0.90,
+    regen_efficiency=0.66,
+    ac_power_kw=1.4,
+    is_preset=True,
+)
+
+ORA_03_GWM = EVProfile(
+    name="ORA 03 (GWM)",
+    battery_capacity_kwh=47.8,
+    mass_kg=1510.0,
+    drag_coeff=0.295,
+    frontal_area_m2=2.28,
+    rolling_resistance=0.0098,
+    drive_efficiency=0.88,
+    regen_efficiency=0.58,
+    ac_power_kw=1.2,
+    is_preset=True,
+)
+
+PORSCHE_TAYCAN_PLUS = EVProfile(
+    name="Porsche Taycan Performance Plus",
+    battery_capacity_kwh=93.4,
+    mass_kg=2295.0,
+    drag_coeff=0.22,
+    frontal_area_m2=2.33,
+    rolling_resistance=0.0095,
+    drive_efficiency=0.91,
+    regen_efficiency=0.70,
+    ac_power_kw=1.6,
+    is_preset=True,
+)
+
+AUDI_Q8_ETRON_55 = EVProfile(
+    name="Audi Q8 e-tron 55",
+    battery_capacity_kwh=106.0,
+    mass_kg=2585.0,
+    drag_coeff=0.27,
+    frontal_area_m2=2.65,
+    rolling_resistance=0.0095,
+    drive_efficiency=0.89,
+    regen_efficiency=0.67,
+    ac_power_kw=1.8,
+    is_preset=True,
+)
+
+HONRI_VE_30 = EVProfile(
+    name="Honri Ve 3.0 (City Mini EV)",
+    battery_capacity_kwh=29.9,
+    mass_kg=980.0,
+    drag_coeff=0.34,
+    frontal_area_m2=1.95,
+    rolling_resistance=0.0110,
+    drive_efficiency=0.85,
+    regen_efficiency=0.52,
+    ac_power_kw=0.9,
+    is_preset=True,
+)
+
 EV_PRESETS: Dict[str, EVProfile] = {
     TESLA_MODEL_3_RWD.name: TESLA_MODEL_3_RWD,
     BYD_ATTO_3.name: BYD_ATTO_3,
     NISSAN_LEAF_40.name: NISSAN_LEAF_40,
+    TESLA_MODEL_Y_LR.name: TESLA_MODEL_Y_LR,
+    BYD_SEAL_EXTENDED.name: BYD_SEAL_EXTENDED,
+    BYD_DOLPHIN.name: BYD_DOLPHIN,
+    MG4_EV_EXTENDED.name: MG4_EV_EXTENDED,
+    DEEPAL_L07.name: DEEPAL_L07,
+    HYUNDAI_IONIQ_5_LR.name: HYUNDAI_IONIQ_5_LR,
+    KIA_EV6_GT_LINE.name: KIA_EV6_GT_LINE,
+    ORA_03_GWM.name: ORA_03_GWM,
+    PORSCHE_TAYCAN_PLUS.name: PORSCHE_TAYCAN_PLUS,
+    AUDI_Q8_ETRON_55.name: AUDI_Q8_ETRON_55,
+    HONRI_VE_30.name: HONRI_VE_30,
 }
 
 
