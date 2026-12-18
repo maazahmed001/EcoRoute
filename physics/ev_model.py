@@ -303,21 +303,133 @@ HONRI_VE_30 = EVProfile(
     is_preset=True,
 )
 
+NISSAN_SAKURA = EVProfile(
+    name="Nissan Sakura (Kei EV)",
+    battery_capacity_kwh=20.0,
+    mass_kg=1070.0,
+    drag_coeff=0.33,
+    frontal_area_m2=2.05,
+    rolling_resistance=0.0105,
+    drive_efficiency=0.88,
+    regen_efficiency=0.60,
+    ac_power_kw=1.0,
+    is_preset=True,
+)
+
+DEEPAL_S07 = EVProfile(
+    name="Deepal S07 (Changan SUV)",
+    battery_capacity_kwh=66.8,
+    mass_kg=1950.0,
+    drag_coeff=0.258,
+    frontal_area_m2=2.54,
+    rolling_resistance=0.0092,
+    drive_efficiency=0.89,
+    regen_efficiency=0.64,
+    ac_power_kw=1.4,
+    is_preset=True,
+)
+
+BYD_SEALION_7 = EVProfile(
+    name="BYD Sealion 7",
+    battery_capacity_kwh=82.5,
+    mass_kg=2225.0,
+    drag_coeff=0.28,
+    frontal_area_m2=2.62,
+    rolling_resistance=0.0090,
+    drive_efficiency=0.90,
+    regen_efficiency=0.65,
+    ac_power_kw=1.5,
+    is_preset=True,
+)
+
+MG_ZS_EV = EVProfile(
+    name="MG ZS EV",
+    battery_capacity_kwh=50.3,
+    mass_kg=1620.0,
+    drag_coeff=0.31,
+    frontal_area_m2=2.48,
+    rolling_resistance=0.0098,
+    drive_efficiency=0.88,
+    regen_efficiency=0.60,
+    ac_power_kw=1.3,
+    is_preset=True,
+)
+
+SERES_3_DFSK = EVProfile(
+    name="Seres 3 (DFSK)",
+    battery_capacity_kwh=49.3,
+    mass_kg=1690.0,
+    drag_coeff=0.33,
+    frontal_area_m2=2.50,
+    rolling_resistance=0.0100,
+    drive_efficiency=0.87,
+    regen_efficiency=0.58,
+    ac_power_kw=1.3,
+    is_preset=True,
+)
+
+GUGO_GIGI = EVProfile(
+    name="GuGo GiGi (Mini EV)",
+    battery_capacity_kwh=16.8,
+    mass_kg=750.0,
+    drag_coeff=0.36,
+    frontal_area_m2=1.82,
+    rolling_resistance=0.0115,
+    drive_efficiency=0.84,
+    regen_efficiency=0.50,
+    ac_power_kw=0.8,
+    is_preset=True,
+)
+
+DONGFENG_NAMMI_BOX = EVProfile(
+    name="Dongfeng Nammi Box",
+    battery_capacity_kwh=42.3,
+    mass_kg=1355.0,
+    drag_coeff=0.29,
+    frontal_area_m2=2.20,
+    rolling_resistance=0.0096,
+    drive_efficiency=0.88,
+    regen_efficiency=0.60,
+    ac_power_kw=1.1,
+    is_preset=True,
+)
+
+BMW_I4_EDRIVE40 = EVProfile(
+    name="BMW i4 eDrive40",
+    battery_capacity_kwh=80.7,
+    mass_kg=2050.0,
+    drag_coeff=0.24,
+    frontal_area_m2=2.31,
+    rolling_resistance=0.0088,
+    drive_efficiency=0.91,
+    regen_efficiency=0.68,
+    ac_power_kw=1.4,
+    is_preset=True,
+)
+
 EV_PRESETS: Dict[str, EVProfile] = {
     TESLA_MODEL_3_RWD.name: TESLA_MODEL_3_RWD,
     BYD_ATTO_3.name: BYD_ATTO_3,
     NISSAN_LEAF_40.name: NISSAN_LEAF_40,
-    TESLA_MODEL_Y_LR.name: TESLA_MODEL_Y_LR,
+    NISSAN_SAKURA.name: NISSAN_SAKURA,
     BYD_SEAL_EXTENDED.name: BYD_SEAL_EXTENDED,
     BYD_DOLPHIN.name: BYD_DOLPHIN,
-    MG4_EV_EXTENDED.name: MG4_EV_EXTENDED,
+    BYD_SEALION_7.name: BYD_SEALION_7,
     DEEPAL_L07.name: DEEPAL_L07,
+    DEEPAL_S07.name: DEEPAL_S07,
+    MG4_EV_EXTENDED.name: MG4_EV_EXTENDED,
+    MG_ZS_EV.name: MG_ZS_EV,
+    ORA_03_GWM.name: ORA_03_GWM,
+    SERES_3_DFSK.name: SERES_3_DFSK,
+    HONRI_VE_30.name: HONRI_VE_30,
+    GUGO_GIGI.name: GUGO_GIGI,
+    DONGFENG_NAMMI_BOX.name: DONGFENG_NAMMI_BOX,
+    TESLA_MODEL_Y_LR.name: TESLA_MODEL_Y_LR,
     HYUNDAI_IONIQ_5_LR.name: HYUNDAI_IONIQ_5_LR,
     KIA_EV6_GT_LINE.name: KIA_EV6_GT_LINE,
-    ORA_03_GWM.name: ORA_03_GWM,
-    PORSCHE_TAYCAN_PLUS.name: PORSCHE_TAYCAN_PLUS,
+    BMW_I4_EDRIVE40.name: BMW_I4_EDRIVE40,
     AUDI_Q8_ETRON_55.name: AUDI_Q8_ETRON_55,
-    HONRI_VE_30.name: HONRI_VE_30,
+    PORSCHE_TAYCAN_PLUS.name: PORSCHE_TAYCAN_PLUS,
 }
 
 
