@@ -13,9 +13,14 @@ from services.csv_loader import (
     parse_csv_string,
 )
 from services.pipeline import (
+    SimulationConfig,
+    SimulationReport,
+    export_markdown_report,
     export_summary_markdown,
     export_telemetry_csv,
+    report_to_dict,
     run_full_simulation,
+    save_simulation_to_db,
 )
 
 __all__ = [
@@ -29,7 +34,12 @@ __all__ = [
     "load_drive_cycle_csv",
     "load_sample_dataset",
     "parse_csv_string",
+    "SimulationConfig",
+    "SimulationReport",
     "run_full_simulation",
+    "report_to_dict",
+    "save_simulation_to_db",
     "export_telemetry_csv",
+    "export_markdown_report",
     "export_summary_markdown",
 ]

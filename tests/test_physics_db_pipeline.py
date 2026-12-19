@@ -65,14 +65,15 @@ def test_sqlite_schema_init_and_idempotent_presets(tmp_path: Path):
     assert db.list_tables() == expected_tables
 
     presets = db.list_ev_profiles(presets_only=True)
-    assert len(presets) == 3
+    assert len(presets) == len(BUILTIN_EV_PRESETS) == len(EV_PRESETS) == 22
     names = {p["name"] for p in presets}
-    assert names == {"Tesla Model 3 RWD", "BYD Atto 3", "Nissan Leaf (40 kWh)"}
+    assert {"Tesla Model 3 RWD", "BYD Atto 3", "Nissan Leaf (40 kWh)"}.issubset(names)
+    assert names == {p["name"] for p in BUILTIN_EV_PRESETS}
 
     # Re-running init_db / seed_builtin_presets must insert 0 duplicates
     assert db.seed_builtin_presets() == 0
     db.init_db()
-    assert len(db.list_ev_profiles(presets_only=True)) == 3
+    assert len(db.list_ev_profiles(presets_only=True)) == len(BUILTIN_EV_PRESETS)
 
 
 def test_ev_profile_crud_validation_and_preset_protection(tmp_path: Path):

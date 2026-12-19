@@ -126,8 +126,9 @@ def render_overview_page(sim: Dict[str, Any], db: EcoRouteDB) -> None:
     )
 
     # 2. EV Vehicle Profile Manager (SQLite CRUD, FR-01.2)
-    render_section_heading("2. EV Vehicle Profiles (SQLite Persistence)")
     all_profiles = db.list_ev_profiles()
+    preset_count = sum(1 for p in all_profiles if p["is_preset"] == 1)
+    render_section_heading(f"2. EV Vehicle Profiles ({preset_count} Built-In Presets + Custom SQLite CRUD)")
     prof_df = pd.DataFrame(all_profiles)[
         [
             "name",

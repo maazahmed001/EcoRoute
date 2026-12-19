@@ -28,7 +28,7 @@ from ecoroute_core.errors import (
     propagate_ev_range_uncertainty,
     taylor_truncation_study,
 )
-from services.pipeline import export_summary_markdown, export_telemetry_csv
+from services.pipeline import export_summary_markdown, export_telemetry_csv, save_simulation_to_db
 from ui.design_system import (
     DESIGN_TOKENS,
     apply_ecoroute_figure_theme,
@@ -486,34 +486,12 @@ def render_errors_history_page(
     with b1:
         if db is not None and profile.profile_id is not None:
             if st.button("Save Current Simulation to SQLite", type="primary", key="save_sim_run_btn"):
-                trip_id = db.create_driving_trip(
-                    profile_id=profile.profile_id,
-                    trip_name=ds.trip_name,
-                    source_filename=ds.source_filename,
-                    raw_point_count=ds.raw_point_count,
-                    duration_sec=ds.duration_sec,
+                trip_id, run_id = save_simulation_to_db(db, sim["report"])
+                render_status_banner(
+                    "Simulation Run Saved",
+                    f"Stored Run #{run_id} (Trip #{trip_id}, raw + 1s interpolated telemetry) in ecoroute.db.",
+                    tone="success",
                 )
-                db.insert_telemetry_points(trip_id, ds.to_telemetry_records())
-                pm = sim["primary_integration"]
-                eco = sim["eco_optimization"]
-                rk4 = sim["rk4_result"]
-                run_id = db.create_simulation_run(
-                    trip_id=trip_id,
-                    interpolation_method=sim["interp_method"],
-                    integration_method="simpson_1_3",
-                    ode_method="rk4",
-                    root_method="newton_raphson",
-                    step_size_h=sim["ode_step_h"],
-                    total_distance_km=pm["distance_km"],
-                    total_energy_kwh=pm["net_energy_kwh"],
-                    initial_soc_pct=sim["initial_soc_pct"],
-                    final_soc_pct=rk4.y[-1],
-                    depletion_time_sec=sim["roots_empty"]["consensus_time_sec"],
-                    optimal_speed_kmh=eco["optimal_speed_kmh"],
-                    max_range_km=eco["max_range_km"],
-                    propagated_error_pct=unc.relative_uncertainty_pct if unc is not None else 0.0,
-                )
-                render_status_banner("Simulation Run Saved", f"Stored Run #{run_id} (Trip #{trip_id}) in ecoroute.db.", tone="success")
 
     with b2:
         st.download_button(

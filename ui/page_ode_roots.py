@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import pandas as pd
 
-from ecoroute_core.ode import benchmark_soc_ode_solvers
+from ecoroute_core.ode import benchmark_soc_ode_solvers, step_size_truncation_study
 from ecoroute_core.roots import (
     benchmark_soc_root_finders,
     bisection,
@@ -311,6 +311,45 @@ def render_ode_roots_page(
         f"(h = {ref.step_h:.2g} s). Increase h to 10–20 s to observe first-order Euler truncation drift."
     )
     st.dataframe(ctx["ode_df"], width="stretch", hide_index=True)
+
+    with st.expander("Step-Size Truncation Error Study (h = 1, 2, 5, 10, 20 s)", expanded=False):
+        trunc_rows = step_size_truncation_study(
+            t_grid=power.t,
+            p_batt_kw=power.p_batt_kw,
+            battery_capacity_kwh=profile.battery_capacity_kwh,
+            initial_soc_pct=initial_soc_pct,
+            step_sizes=(1.0, 2.0, 5.0, 10.0, 20.0),
+            soc_voltage_sag_coeff=0.05,
+        )
+        fig_trunc = go.Figure()
+        for key, label, color in [
+            ("euler", "Euler O(h)", DESIGN_TOKENS["danger"]),
+            ("improved_euler", "Improved Euler O(h²)", DESIGN_TOKENS["volt"]),
+            ("rk2", "RK2 O(h²)", "#0F766E"),
+            ("rk3", "RK3 O(h³)", DESIGN_TOKENS["cobalt"]),
+            ("rk4", "RK4 O(h⁴)", DESIGN_TOKENS["primary"]),
+        ]:
+            fig_trunc.add_trace(
+                go.Scatter(
+                    x=[r["step_h_sec"] for r in trunc_rows],
+                    y=[max(r[f"{key}_abs_error"], 1e-16) for r in trunc_rows],
+                    mode="lines+markers",
+                    name=label,
+                    line=dict(color=color, width=2.0),
+                )
+            )
+        apply_ecoroute_figure_theme(
+            fig_trunc,
+            height=340,
+            xaxis_title="Step Size h (s)",
+            yaxis_title="Global End Error vs Fine RK4 (% SoC, log)",
+        )
+        fig_trunc.update_xaxes(type="log")
+        fig_trunc.update_yaxes(type="log")
+        st.plotly_chart(fig_trunc, width="stretch")
+        render_chart_caption(
+            "Figure 4.1b: Log-log global truncation error growth with step size h (with mild 5% SoC voltage sag coupling)."
+        )
 
     # 2. Root-Finding Convergence Benchmark & Plots (Labs 4-5)
     render_section_heading(f"2. Root-Finding Solver Comparison — {threshold_choice} (Labs 4–5)")

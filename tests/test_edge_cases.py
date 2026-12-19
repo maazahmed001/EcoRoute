@@ -39,7 +39,13 @@ from ecoroute_core.roots import (
 from physics.battery_pack import make_pack_spec
 from physics.ev_model import EVProfile, RuntimeModifiers, compute_power_profile
 from services.csv_loader import load_drive_cycle_csv, parse_csv_string
-from services.pipeline import export_summary_markdown, export_telemetry_csv, run_full_simulation
+from services.pipeline import (
+    SimulationConfig,
+    export_summary_markdown,
+    export_telemetry_csv,
+    report_to_dict,
+    run_full_simulation,
+)
 from ui.page_errors_history import build_errors_calculus_context
 from ui.page_lu_pack import build_lu_pack_context
 from ui.page_ode_roots import build_ode_roots_context
@@ -153,7 +159,12 @@ def test_edge_root_finders_handle_all_failure_modes_gracefully():
 
 
 def test_edge_constant_speed_trip_zero_accel_and_zero_regen(synthetic_constant_speed_cycle, tesla_profile):
-    sim = run_full_simulation(synthetic_constant_speed_cycle, tesla_profile, initial_soc_pct=85.0)
+    report = run_full_simulation(
+        profile=tesla_profile,
+        dataset=synthetic_constant_speed_cycle,
+        config=SimulationConfig(initial_soc_pct=85.0),
+    )
+    sim = report_to_dict(report)
     diff = sim["differentiation"]
     power = sim["power"]
 
@@ -216,7 +227,12 @@ def test_hardening_numpy_scalars_work_in_interpolation():
 def test_nfr01_full_end_to_end_pipeline_under_2s_and_exports(sample_karachi_dataset, tesla_profile):
     """Verify NFR-01: full Labs 2-13 pipeline completes in < 2.0s and exports clean CSV/Markdown."""
     t0 = time.perf_counter()
-    sim = run_full_simulation(sample_karachi_dataset, tesla_profile, initial_soc_pct=90.0)
+    report = run_full_simulation(
+        profile=tesla_profile,
+        dataset=sample_karachi_dataset,
+        config=SimulationConfig(initial_soc_pct=90.0),
+    )
+    sim = report_to_dict(report)
     elapsed = time.perf_counter() - t0
     assert elapsed < 2.0
 
@@ -233,5 +249,5 @@ def test_nfr01_full_end_to_end_pipeline_under_2s_and_exports(sample_karachi_data
 
     csv_out = export_telemetry_csv(sim)
     md_out = export_summary_markdown(sim)
-    assert "time_sec,speed_kmh,accel_ms2" in csv_out
-    assert "# EcoRoute Simulation Report" in md_out
+    assert "time_sec,speed_kmh,acceleration_ms2" in csv_out
+    assert "# EcoRoute — EV Battery & Range Simulation Report" in md_out

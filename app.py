@@ -12,7 +12,7 @@ from pathlib import Path
 import streamlit as st
 
 from database.db import init_db
-from services.pipeline import run_full_simulation
+from services.pipeline import SimulationConfig, report_to_dict, run_full_simulation
 from ui.design_system import inject_design_system
 from ui.page_errors_history import render_errors_history_page
 from ui.page_integration import render_integration_page
@@ -43,17 +43,20 @@ def main() -> None:
     dataset = controls["dataset"]
     modifiers = controls["modifiers"]
 
-    sim = run_full_simulation(
-        dataset=dataset,
+    report = run_full_simulation(
         profile=profile,
+        dataset=dataset,
         modifiers=modifiers,
-        initial_soc_pct=controls["initial_soc_pct"],
-        dt=1.0,
-        interp_method="divided_diff",
-        diff_order=3,
-        ode_step_h=controls["ode_step_h"],
-        root_tol=controls["root_tol"],
+        config=SimulationConfig(
+            initial_soc_pct=controls["initial_soc_pct"],
+            dt_resample=1.0,
+            interp_method="divided_diff",
+            diff_order=3,
+            ode_step_h=controls["ode_step_h"],
+            root_tol=controls["root_tol"],
+        ),
     )
+    sim = report_to_dict(report)
 
     if active_page.startswith("1."):
         render_overview_page(sim=sim, db=db)
