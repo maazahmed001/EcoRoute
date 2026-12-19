@@ -28,5 +28,9 @@ web/node_modules/
 web/.vite/
 web/dist/
 
+# Vercel local link metadata
+.vercel/
+.env*
+
 # Blank university template (keep local only)
 PROPOSAL-NALAB.docx

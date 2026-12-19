@@ -15,6 +15,7 @@ Exposes typed JSON endpoints for:
 from __future__ import annotations
 
 import math
+import mimetypes
 import os
 import uuid
 from dataclasses import asdict, is_dataclass
@@ -69,6 +70,7 @@ from services.pipeline import (
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 WEB_DIST_DIR = PROJECT_ROOT / "web" / "dist"
+mimetypes.add_type("image/webp", ".webp")
 
 
 # ---------------------------------------------------------------------------
@@ -250,13 +252,20 @@ def create_app(db_path: Optional[Path] = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=default_origins + extra_origins,
-        allow_origin_regex=r"^https://([a-z0-9-]+\.)*amplifyapp\.com$",
+        allow_origin_regex=r"^https://([a-z0-9-]+\.)*(amplifyapp\.com|vercel\.app)$",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 
-    resolved_db_path = db_path or Path(os.environ.get("ECOROUTE_DB_PATH", str(DEFAULT_DB_PATH)))
+    if db_path is not None:
+        resolved_db_path = db_path
+    elif os.environ.get("ECOROUTE_DB_PATH"):
+        resolved_db_path = Path(os.environ["ECOROUTE_DB_PATH"])
+    elif os.environ.get("VERCEL"):
+        resolved_db_path = Path("/tmp/ecoroute.db")
+    else:
+        resolved_db_path = DEFAULT_DB_PATH
     db = EcoRouteDB(db_path=resolved_db_path, auto_init=True)
 
     def _run_simulation_from_req(req: SimulationRequest):
