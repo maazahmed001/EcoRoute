@@ -403,9 +403,9 @@ def compare_integration_methods(
     """
     rows: List[Dict[str, Any]] = []
     for method_key, label in [
-        ("trapezoidal", "Trapezoidal Rule (Lab 9)"),
-        ("simpson_1_3", "Simpson's 1/3 Rule (Lab 9)"),
-        ("simpson_3_8", "Simpson's 3/8 Rule (Lab 10)"),
+        ("trapezoidal", "Trapezoidal Rule"),
+        ("simpson_1_3", "Simpson's 1/3 Rule"),
+        ("simpson_3_8", "Simpson's 3/8 Rule"),
     ]:
         m = compute_trip_energy_metrics(
             t_uniform,
@@ -428,14 +428,14 @@ def compare_integration_methods(
                 p_batt_raw_kw,
                 method="trapezoidal_unequal",
             )
-            raw_metrics["label"] = "Unequal Segments (Raw CSV, Lab 10)"
+            raw_metrics["label"] = "Unequal Segments (Raw CSV)"
             rows.append(raw_metrics)
         else:
             # Raw CSV has speed only; integrate raw distance directly and note energy is N/A
             rows.append(
                 {
                     "method": "trapezoidal_unequal",
-                    "label": "Unequal Segments (Raw CSV, Lab 10)",
+                    "label": "Unequal Segments (Raw CSV)",
                     "distance_km": raw_dist_km,
                     "gross_energy_kwh": None,
                     "regen_energy_kwh": None,
@@ -456,7 +456,7 @@ def compare_integration_methods(
             method="trapezoidal_unequal",
             p_regen_kw=p_regen_uniform_kw,
         )
-        unequal_m["label"] = "Unequal Segments (Lab 10)"
+        unequal_m["label"] = "Unequal Segments"
         rows.append(unequal_m)
 
     # Attach relative distance/energy delta vs Simpson's 1/3 reference

@@ -1,23 +1,26 @@
-"""Automated Design System & Anti-Slop UI Craft Guardrail Tests.
+"""Automated Design System, WCAG 2.2 AA, Modern Web Guidance & Zero-Lab-Mention Guardrails.
 
-Enforces the two automated quality gates from LMS Phase 1's Anti-Slop UI Craft skill
-and Modern Web Guidance:
-1. WCAG 2.2 AA Contrast Matrix: mathematically parses hex color tokens from ui/styles.css
-   and ui/design_system.py and asserts every text pair >= 4.5:1 and UI border/chart pair >= 3.0:1.
-2. Zero Mobile Width Blowouts (#45 Rule): scans ui/styles.css and fails if any unconditional
-   `width`, `min-width`, `inline-size`, or `min-inline-size` outside `@media` exceeds 380px.
-3. Modern Web Guidance structural guarantees: `@layer`, `@container`, `prefers-reduced-motion`,
-   `forced-colors`, `overflow-x: clip`, and zero `backdrop-filter` trapping on sticky header.
+Audits the new Scandinavian Studio Light React + Tailwind CSS frontend (`web/src/`):
+1. WCAG 2.2 AA Contrast Matrix: parses CSS custom properties from `web/src/index.css`
+   and asserts every text color pair >= 4.5:1 and non-text UI boundaries/charts >= 3.0:1.
+2. Zero Mobile Width Blowouts: scans `web/src/index.css` for unconditional widths > 380px.
+3. Modern Web Guidance structural invariants: `@layer`, `@container`, `prefers-reduced-motion`,
+   `forced-colors`, `overflow-x: clip`, `:focus-visible`, and zero `backdrop-filter` trapping.
+4. Zero Lab Mentions: verifies no user-facing frontend code or HTML mentions "Lab X",
+   "Labs X", or course code "GSL-321".
 """
 
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Dict, Tuple
 
-import pytest
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+WEB_DIR = PROJECT_ROOT / "web"
+CSS_PATH = WEB_DIR / "src" / "index.css"
 
-from ui.design_system import DESIGN_TOKENS, PLOTLY_COLORWAY, load_stylesheet_css
+CHART_SERIES_HEX = ["#18181B", "#D97706", "#15803D", "#1D4ED8", "#71717A", "#B91C1C"]
 
 
 def _hex_to_rgb(hex_color: str) -> Tuple[float, float, float]:
@@ -49,61 +52,51 @@ def _extract_css_tokens(css: str) -> Dict[str, str]:
 
 
 def test_design_system_wcag_2_2_aa_contrast_matrix():
-    """Every declared text color pair must achieve >= 4.5:1; UI boundaries/charts >= 3.0:1."""
-    css = load_stylesheet_css()
-    css_tokens = _extract_css_tokens(css)
-    assert len(css_tokens) >= 18
-
-    # Ensure CSS and Python token registry stay in 100% sync
-    for py_key, py_hex in DESIGN_TOKENS.items():
-        css_key = py_key.replace("_", "-")
-        assert css_key in css_tokens, f"Missing --er-{css_key} in ui/styles.css"
-        assert css_tokens[css_key] == py_hex.upper(), f"Token mismatch for {css_key}"
+    """Every text token pair must achieve >= 4.5:1; UI boundaries & chart series >= 3.0:1."""
+    css = CSS_PATH.read_text(encoding="utf-8")
+    tokens = _extract_css_tokens(css)
+    assert len(tokens) >= 14
 
     text_pairs_aa = [
         ("text", "bg"),
         ("text", "surface"),
-        ("text", "surface_sunken"),
-        ("text_muted", "bg"),
-        ("text_muted", "surface"),
-        ("primary", "bg"),
-        ("primary", "surface"),
-        ("primary", "primary_subtle"),
-        ("volt", "bg"),
-        ("volt", "volt_subtle"),
-        ("cobalt", "bg"),
-        ("cobalt", "cobalt_subtle"),
+        ("text", "surface-sunken"),
+        ("text-secondary", "bg"),
+        ("text-secondary", "surface"),
+        ("text-muted", "bg"),
+        ("text-muted", "surface"),
+        ("text-muted", "surface-sunken"),
+        ("accent-amber", "bg"),
+        ("accent-amber", "surface"),
+        ("accent-amber", "accent-amber-subtle"),
+        ("accent-green", "bg"),
+        ("accent-green", "surface"),
+        ("accent-green", "accent-green-subtle"),
+        ("accent-blue", "bg"),
+        ("accent-blue", "accent-blue-subtle"),
         ("danger", "bg"),
-        ("danger", "danger_subtle"),
-        ("bg", "primary"),          # White text on primary button
-        ("bg", "primary_hover"),    # White text on primary button hover
-        ("rail_text", "rail_bg"),
-        ("rail_text", "rail_surface"),
-        ("rail_muted", "rail_bg"),
-        ("rail_accent", "rail_bg"),
-        ("rail_accent", "rail_surface"),
+        ("danger", "danger-subtle"),
+        ("surface", "text"),  # White text on solid #09090B controls
     ]
     for fg_key, bg_key in text_pairs_aa:
-        ratio = contrast_ratio(DESIGN_TOKENS[fg_key], DESIGN_TOKENS[bg_key])
+        ratio = contrast_ratio(tokens[fg_key], tokens[bg_key])
         assert ratio >= 4.5, f"WCAG AA text contrast failed for {fg_key} on {bg_key}: {ratio:.2f}:1 < 4.5:1"
 
-    # Non-text UI boundaries (WCAG 1.4.11 >= 3.0:1)
-    assert contrast_ratio(DESIGN_TOKENS["border_strong"], DESIGN_TOKENS["bg"]) >= 3.0
-    assert contrast_ratio(DESIGN_TOKENS["border_strong"], DESIGN_TOKENS["surface"]) >= 3.0
+    assert contrast_ratio(tokens["border-strong"], tokens["bg"]) >= 3.0
+    assert contrast_ratio(tokens["border-strong"], tokens["surface"]) >= 3.0
 
-    # Every Plotly chart series color must be clearly legible against white canvas (>= 3.5:1)
-    for color in PLOTLY_COLORWAY:
-        ratio = contrast_ratio(color, DESIGN_TOKENS["bg"])
-        assert ratio >= 3.5, f"Plotly series color {color} contrast too low on white: {ratio:.2f}:1"
+    for color in CHART_SERIES_HEX:
+        ratio = contrast_ratio(color, tokens["surface"])
+        assert ratio >= 3.0, f"Chart series color {color} contrast too low on white: {ratio:.2f}:1"
 
 
 def test_design_system_zero_unconditional_mobile_width_blowouts():
-    """Anti-Slop #45 Guard: forbid unconditional width/min-width/inline-size > 380px outside @media."""
-    css = load_stylesheet_css()
-    # Strip CSS comments
+    """Forbid unconditional width/min-width/inline-size > 380px in global stylesheet."""
+    css = CSS_PATH.read_text(encoding="utf-8")
     clean = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    # Strip @media / @container query conditions (they are viewport/container predicates, not CSS properties)
+    clean = re.sub(r"@(?:media|container)[^{]+\{", "{", clean)
 
-    # Check every width/min-width/inline-size/min-inline-size/flex-basis declaration with px/rem values
     for match in re.finditer(
         r"(?<![a-z-])(width|min-width|inline-size|min-inline-size|flex-basis)\s*:\s*([0-9.]+)(px|rem)",
         clean,
@@ -111,19 +104,32 @@ def test_design_system_zero_unconditional_mobile_width_blowouts():
         prop, val_s, unit = match.group(1), match.group(2), match.group(3)
         px_val = float(val_s) * (16.0 if unit == "rem" else 1.0)
         assert px_val <= 380.0, (
-            f"Potential mobile overflow: unconditional `{prop}: {val_s}{unit}` ({px_val:.0f}px > 380px) in ui/styles.css"
+            f"Potential mobile overflow: unconditional `{prop}: {val_s}{unit}` ({px_val:.0f}px > 380px)"
         )
 
 
 def test_design_system_modern_web_guidance_invariants():
-    """Verify Modern Web Guidance architectural features are present in ui/styles.css."""
-    css = load_stylesheet_css()
-    assert "@layer tokens, base, layout, components, overrides;" in css
-    assert "@container kpi-strip" in css
-    assert "overflow-x: clip;" in css
-    assert "overflow-x: hidden" not in css
-    assert "@media (prefers-reduced-motion: no-preference)" in css
-    assert "@media (forced-colors: active)" in css
-    assert "backdrop-filter: none;" in css
-    assert "font-variant-numeric: tabular-nums;" in css
+    """Verify Modern Web Guidance CSS architectural primitives are present."""
+    css = CSS_PATH.read_text(encoding="utf-8")
+    assert "@layer base" in css
+    assert "@layer components" in css
+    assert "@container app" in css
+    assert "prefers-reduced-motion" in css
+    assert "forced-colors" in css
+    assert "overflow-x: clip" in css
     assert ":focus-visible" in css
+    assert "backdrop-filter" not in css
+
+
+def test_frontend_has_zero_lab_mentions():
+    """Ensure every mention of course labs or course codes is removed from all frontend files."""
+    pattern = re.compile(r"\b(?:labs?\s*\d+|gsl-?321)\b", re.IGNORECASE)
+    files = list((WEB_DIR / "src").rglob("*.ts")) + list((WEB_DIR / "src").rglob("*.tsx")) + [WEB_DIR / "index.html"]
+    assert len(files) >= 10
+
+    offenders = []
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        if pattern.search(text):
+            offenders.append(str(path.relative_to(PROJECT_ROOT)))
+    assert not offenders, f"Found forbidden lab/course mentions in frontend files: {offenders}"

@@ -469,10 +469,10 @@ def export_markdown_report(report: Union[SimulationReport, Dict[str, Any]]) -> s
         f"| Initial -> Final Battery SoC ({rep.primary_ode.method.upper()}) | {rep.config.initial_soc_pct:.2f}% -> {rep.primary_ode.y[-1]:.4f}% |",
         f"| Projected Depletion Time (SoC = 0%) | {depl_min} |",
         f"| Projected 15% Reserve Threshold | {res15_str} |",
-        f"| Sensor-Propagated Range Bounds (Lab 2) | {rem_range} |",
-        f"| Optimal Eco-Cruising Speed (Lab 13) | {opt['optimal_speed_kmh']:.2f} km/h ({opt['min_wh_per_km']:.2f} Wh/km, Max Range {opt['max_range_km']:.1f} km) |",
+        f"| Sensor-Propagated Range Bounds | {rem_range} |",
+        f"| Optimal Eco-Cruising Speed | {opt['optimal_speed_kmh']:.2f} km/h ({opt['min_wh_per_km']:.2f} Wh/km, Max Range {opt['max_range_km']:.1f} km) |",
         "",
-        "## 2. Numerical Integration Comparison (Labs 9-10)",
+        "## 2. Numerical Integration Comparison",
         "| Method | Intervals | Distance (km) | Net Energy (kWh) | Wh/km | Fallback |",
         "| :--- | :---: | :---: | :---: | :---: | :---: |",
     ]
@@ -487,7 +487,7 @@ def export_markdown_report(report: Union[SimulationReport, Dict[str, Any]]) -> s
     lines.extend(
         [
             "",
-            f"## 3. Battery SoC ODE Solver Benchmark (Labs 11-12, h = {rep.ode_benchmark['step_h']:.2f} s)",
+            f"## 3. Battery SoC ODE Solver Benchmark (h = {rep.ode_benchmark['step_h']:.2f} s)",
             "| Solver | Order | Steps | Evals | Final SoC (%) | Abs Err vs Fine RK4 | Runtime (ms) |",
             "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
         ]
@@ -502,7 +502,7 @@ def export_markdown_report(report: Union[SimulationReport, Dict[str, Any]]) -> s
         lines.extend(
             [
                 "",
-                "## 4. Depletion Root-Finding Convergence (Labs 4-5, SoC = 0%)",
+                "## 4. Depletion Root-Finding Convergence (SoC = 0%)",
                 "| Method | Converged | Time (min) | Range (km) | Iterations | Final |f(t*)| |",
                 "| :--- | :---: | :---: | :---: | :---: | :---: |",
             ]
@@ -518,7 +518,7 @@ def export_markdown_report(report: Union[SimulationReport, Dict[str, Any]]) -> s
     lines.extend(
         [
             "",
-            "## 5. Golden Section Eco-Speed Optimization (Lab 13)",
+            "## 5. Golden Section Eco-Speed Optimization",
             f"- **Optimal Cruising Speed ($v^*$):** `{opt['optimal_speed_kmh']:.4f} km/h`",
             f"- **Minimum Consumption:** `{opt['min_wh_per_km']:.3f} Wh/km`",
             f"- **Maximum Full-Battery Range:** `{opt['max_range_km']:.2f} km`",

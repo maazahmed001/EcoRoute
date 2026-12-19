@@ -368,11 +368,11 @@ ODE_SOLVERS: Dict[str, Callable[..., ODEResult]] = {
 }
 
 ODE_SOLVER_LABELS: Dict[str, str] = {
-    "euler": "Euler's Method (Lab 11, O(h))",
-    "improved_euler": "Improved Euler / Heun (Lab 11, O(h^2))",
-    "rk2": "Runge-Kutta 2nd Order (Lab 12, O(h^2))",
-    "rk3": "Runge-Kutta 3rd Order (Lab 12, O(h^3))",
-    "rk4": "Runge-Kutta 4th Order (Lab 12, O(h^4))",
+    "euler": "Euler's Method (O(h))",
+    "improved_euler": "Improved Euler / Heun (O(h^2))",
+    "rk2": "Runge-Kutta 2nd Order (O(h^2))",
+    "rk3": "Runge-Kutta 3rd Order (O(h^3))",
+    "rk4": "Runge-Kutta 4th Order (O(h^4))",
 }
 
 

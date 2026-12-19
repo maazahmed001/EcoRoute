@@ -46,9 +46,7 @@ from services.pipeline import (
     report_to_dict,
     run_full_simulation,
 )
-from ui.page_errors_history import build_errors_calculus_context
-from ui.page_lu_pack import build_lu_pack_context
-from ui.page_ode_roots import build_ode_roots_context
+from physics.battery_pack import make_pack_spec, solve_battery_pack
 
 
 # ======================================================================
@@ -181,9 +179,14 @@ def test_edge_short_trip_without_cycle_projection_and_downhill_net_regen(synthet
     res = resample_uniform(synthetic_short_trip_cycle.time_sec, synthetic_short_trip_cycle.speed_kmh, dt=1.0, clamp_non_negative=True)
     diff = differentiate_series(res.query_x, res.value, order=3, input_unit="kmh")
     power = compute_power_profile(tesla_profile, res.query_x, res.value, diff.values)
-    ctx_no_proj = build_ode_roots_context(tesla_profile, power, initial_soc_pct=90.0, allow_cycle_projection=False)
-    assert ctx_no_proj["roots_0"]["model"]["depletes"] is False
-    assert ctx_no_proj["roots_0"]["consensus_time_sec"] is None
+    from ecoroute_core.ode import benchmark_ode_solvers, make_power_interpolator
+    ode_b = benchmark_ode_solvers(power.t, power.p_batt_kw, tesla_profile.battery_capacity_kwh, initial_soc_pct=90.0, step_h=2.0)
+    ref_s = make_power_interpolator(ode_b["reference"].t, ode_b["reference"].y, repeat_cycle=False)
+    roots_no_proj = benchmark_soc_root_finders(
+        power.t, [ref_s(tv) for tv in power.t], power.speed_kmh, target_soc=0.0, allow_cycle_projection=False
+    )
+    assert roots_no_proj["model"]["depletes"] is False
+    assert roots_no_proj["consensus_time_sec"] is None
 
     # Steep downhill (-8% grade, AC=0) -> net battery charging, NEVER depletes even with cycle projection enabled!
     downhill_mod = RuntimeModifiers(grade_pct=-8.0, ac_power_kw=0.0)
@@ -236,18 +239,18 @@ def test_nfr01_full_end_to_end_pipeline_under_2s_and_exports(sample_karachi_data
     elapsed = time.perf_counter() - t0
     assert elapsed < 2.0
 
-    # Verify UI context builders for Pages 4, 6, 7 execute cleanly
-    ode_ctx = build_ode_roots_context(tesla_profile, sim["power"], initial_soc_pct=90.0)
-    assert not ode_ctx["ode_df"].empty
-    assert not ode_ctx["roots_0_df"].empty
+    # Verify downstream ODE, root-finding, LU pack, and range uncertainty outputs
+    assert len(sim["ode_benchmark"]["summary_rows"]) == 5
+    assert len(sim["roots_empty"]["summary_rows"]) == 4
 
-    lu_ctx = build_lu_pack_context([4.15, 4.02, 3.95, 4.10], [0.03, 0.04, 0.05, 0.03], [2.0, 2.0, 2.0])
-    assert lu_ctx["solution"].lu_result.residual_norm < 1e-10
-
-    err_ctx = build_errors_calculus_context(sim)
-    assert err_ctx["range_uncertainty"] is not None
+    lu_sol = solve_battery_pack(
+        make_pack_spec([4.15, 4.02, 3.95, 4.10], [0.03, 0.04, 0.05, 0.03], [2.0, 2.0, 2.0])
+    )
+    assert lu_sol.lu_result.residual_norm < 1e-10
+    assert sim["range_uncertainty"] is not None
 
     csv_out = export_telemetry_csv(sim)
     md_out = export_summary_markdown(sim)
     assert "time_sec,speed_kmh,acceleration_ms2" in csv_out
     assert "# EcoRoute — EV Battery & Range Simulation Report" in md_out
+    assert "Lab " not in md_out and "Labs " not in md_out

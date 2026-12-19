@@ -23,5 +23,10 @@ Thumbs.db
 ~$*.xlsx
 .vscode/
 
+# Frontend build & dependencies
+web/node_modules/
+web/.vite/
+web/dist/
+
 # Blank university template (keep local only)
 PROPOSAL-NALAB.docx

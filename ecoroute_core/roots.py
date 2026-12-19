@@ -994,10 +994,10 @@ def benchmark_soc_root_finders(
     }
 
     labels = {
-        "bisection": "Bisection (Lab 4)",
-        "false_position": "False Position (Lab 4)",
-        "newton_raphson": "Newton-Raphson (Lab 5)",
-        "fixed_point": "Fixed-Point (Lab 5)",
+        "bisection": "Bisection",
+        "false_position": "False Position",
+        "newton_raphson": "Newton-Raphson",
+        "fixed_point": "Fixed-Point",
     }
 
     summary_rows: List[Dict[str, Any]] = []

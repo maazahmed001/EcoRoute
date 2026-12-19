@@ -41,8 +41,15 @@ from services.csv_loader import (
     load_sample_dataset,
     parse_csv_string,
 )
-from ui.page_integration import build_integration_context
-from ui.page_interp_diff import build_interp_diff_context
+from ecoroute_core.differentiation import differentiate_series
+from ecoroute_core.integration import compare_integration_methods
+from ecoroute_core.interpolation import (
+    backward_difference_table,
+    compare_windowed_vs_global,
+    divided_difference_table,
+    forward_difference_table,
+    resample_uniform,
+)
 
 
 # ======================================================================
@@ -331,38 +338,39 @@ def test_ev_physics_traction_regen_and_runtime_overrides():
 
 
 def test_end_to_end_hamza_pipeline_and_ui_contexts_performance():
-    """Run CSV -> Lab 7 Resample -> Lab 8 Diff -> EV Power -> Labs 9-10 Integration on 600s trip (<1s)."""
+    """Run CSV -> Resample -> Diff -> EV Power -> Integration on 600s trip (<1.5s)."""
     t0 = time.perf_counter()
 
     ds = load_sample_dataset("highway_cruise")
-    interp_ctx = build_interp_diff_context(
-        t_raw=ds.time_sec,
-        v_raw_kmh=ds.speed_kmh,
-        dt=1.0,
-        interp_method="divided_diff",
-        window=4,
-        diff_order=3,
-        include_runge_comparison=True,
+    resampled = resample_uniform(
+        ds.time_sec, ds.speed_kmh, dt=1.0, method="divided_diff", window=4
     )
-    integ_ctx = build_integration_context(
-        profile=TESLA_MODEL_3_RWD,
-        t_uniform=interp_ctx["t_uniform"],
-        v_uniform_kmh=interp_ctx["v_uniform_kmh"],
-        accel_uniform_ms2=interp_ctx["differentiation"].values,
+    t_uni = list(resampled.query_x)
+    v_uni = list(resampled.value)
+    diff_res = differentiate_series(t_uni, v_uni, order=3, input_unit="kmh")
+    power = compute_power_profile(TESLA_MODEL_3_RWD, t_uni, v_uni, diff_res.values)
+    comp = compare_integration_methods(
+        t_uniform=power.t,
+        speed_uniform_kmh=power.speed_kmh,
+        p_batt_uniform_kw=power.p_batt_kw,
         t_raw=ds.time_sec,
-        v_raw_kmh=ds.speed_kmh,
+        speed_raw_kmh=ds.speed_kmh,
+        p_regen_uniform_kw=power.p_regen_kw,
     )
+    runge = compare_windowed_vs_global(ds.time_sec, ds.speed_kmh, dt=1.0, window=4)
+    dd_tbl = divided_difference_table(ds.time_sec[:8], ds.speed_kmh[:8])
+    fwd_tbl = forward_difference_table(v_uni[:8])
+    bwd_tbl = backward_difference_table(v_uni[:8])
     elapsed = time.perf_counter() - t0
 
     assert elapsed < 1.5  # Well inside NFR-01's 2.0s budget for the full pipeline
-    pm = integ_ctx["primary_metrics"]
+    pm = comp[1]
     assert 13.0 < pm["distance_km"] < 20.0  # ~600s highway cruise ~15-17 km
     assert 115.0 < pm["wh_per_km"] < 210.0  # Realistic highway Wh/km for Model 3
-    assert pm["braking_recovery_pct"] == pytest.approx(TESLA_MODEL_3_RWD.regen_efficiency * 100.0, abs=1e-6)
-    assert len(integ_ctx["comparison_df"]) == 4
-    assert not interp_ctx["divided_diff_table_df"].empty
-    assert not interp_ctx["forward_table_df"].empty
-    assert not interp_ctx["backward_table_df"].empty
+    assert power.braking_recovery_pct == pytest.approx(TESLA_MODEL_3_RWD.regen_efficiency * 100.0, abs=1e-6)
+    assert len(comp) == 4
+    assert len(dd_tbl) == 8 and len(fwd_tbl) == 8 and len(bwd_tbl) == 8
+    assert "runge_detected" in runge
 
 
 def test_urban_stop_and_go_triggers_regen_and_hard_accel():
