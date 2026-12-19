@@ -15,6 +15,7 @@ Exposes typed JSON endpoints for:
 from __future__ import annotations
 
 import math
+import os
 import uuid
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
@@ -228,22 +229,35 @@ class SavePackRequest(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-def create_app(db_path: Path = DEFAULT_DB_PATH) -> FastAPI:
+def create_app(db_path: Optional[Path] = None) -> FastAPI:
     app = FastAPI(
         title="EcoRoute EV Telemetry & Range Intelligence API",
         version="2.0.0",
         description="Precision numerical simulation engine for electric vehicle battery range, power, and pack balancing.",
     )
 
+    default_origins = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ]
+    extra_origins = [
+        o.strip()
+        for o in os.environ.get("ALLOWED_ORIGINS", "").split(",")
+        if o.strip()
+    ]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8000", "http://127.0.0.1:8000"],
+        allow_origins=default_origins + extra_origins,
+        allow_origin_regex=r"^https://([a-z0-9-]+\.)*amplifyapp\.com$",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 
-    db = EcoRouteDB(db_path=db_path, auto_init=True)
+    resolved_db_path = db_path or Path(os.environ.get("ECOROUTE_DB_PATH", str(DEFAULT_DB_PATH)))
+    db = EcoRouteDB(db_path=resolved_db_path, auto_init=True)
 
     def _run_simulation_from_req(req: SimulationRequest):
         profile = _load_profile_by_id_or_name(db, req.profile_id, req.profile_name)

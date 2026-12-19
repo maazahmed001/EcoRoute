@@ -194,6 +194,32 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  /* Landing showroom — massive wide automotive display typography & seamless cyclorama */
+  .font-display-auto {
+    font-family: "Archivo", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variation-settings: "wdth" 125;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  /* Full-bleed Scandinavian infinity cyclorama — seamless alabaster light with zero box edges */
+  .er-showroom-cyclorama {
+    background:
+      radial-gradient(ellipse 86% 68% at 50% 46%, #F5F5F3 0%, #EFEFEC 58%, #E7E7E2 100%);
+  }
+
+  .er-gpu-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -18,6 +18,7 @@ export const NAV_PAGES: Array<{ id: PageId; label: string }> = [
 interface NavbarProps {
   activePage: PageId;
   onSelectPage: (page: PageId) => void;
+  onGoHome?: () => void;
   profiles: EVProfile[];
   selectedProfile: EVProfile | null;
   onSelectProfile: (profile: EVProfile) => void;
@@ -32,6 +33,7 @@ interface NavbarProps {
 export function Navbar({
   activePage,
   onSelectPage,
+  onGoHome,
   profiles,
   selectedProfile,
   onSelectProfile,
@@ -123,9 +125,9 @@ export function Navbar({
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => onSelectPage('overview')}
+              onClick={() => (onGoHome ? onGoHome() : onSelectPage('overview'))}
               className="flex items-center gap-2 shrink-0 cursor-pointer rounded-[5px]"
-              aria-label="EcoRoute home"
+              aria-label="EcoRoute showroom home"
             >
               <span className="w-6 h-6 rounded-[5px] bg-[#09090B] text-white flex items-center justify-center text-[11px] font-semibold tracking-tight select-none">
                 ER

@@ -4,6 +4,7 @@ import { Navbar, type PageId } from './components/Navbar';
 import { ControlStrip } from './components/ControlStrip';
 import { AddProfileModal, UploadCsvModal } from './components/Modals';
 import { OverviewPage } from './pages/OverviewPage';
+import { LandingPage } from './pages/LandingPage';
 import { TelemetryPage } from './pages/TelemetryPage';
 import { PowerPage } from './pages/PowerPage';
 import { OdeRootsPage } from './pages/OdeRootsPage';
@@ -39,8 +40,21 @@ const DEFAULT_PARAMS: SimulationParams = {
   include_sensitivity: false,
 };
 
+const VALID_PAGES: PageId[] = ['overview', 'telemetry', 'power', 'roots', 'optimizer', 'lu', 'errors'];
+
+function readInitialRoute(): { view: 'landing' | 'workspace'; page: PageId } {
+  if (typeof window === 'undefined') return { view: 'landing', page: 'overview' };
+  const hash = window.location.hash.replace(/^#\/?/, '') as PageId;
+  if (VALID_PAGES.includes(hash)) {
+    return { view: 'workspace', page: hash };
+  }
+  return { view: 'landing', page: 'overview' };
+}
+
 export function App() {
-  const [page, setPage] = useState<PageId>('overview');
+  const initialRoute = useMemo(() => readInitialRoute(), []);
+  const [view, setView] = useState<'landing' | 'workspace'>(initialRoute.view);
+  const [page, setPage] = useState<PageId>(initialRoute.page);
   const [profiles, setProfiles] = useState<EVProfile[]>([]);
   const [datasets, setDatasets] = useState<DatasetItem[]>([]);
   const [params, setParams] = useState<SimulationParams>(DEFAULT_PARAMS);
@@ -166,11 +180,49 @@ export function App() {
     }
   };
 
+  const handleSelectPage = useCallback((nextPage: PageId) => {
+    setPage(nextPage);
+    setView('workspace');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `#${nextPage}`);
+    }
+  }, []);
+
+  const handleEnterWorkspace = useCallback(
+    (targetPage: PageId = 'overview', openCsvUpload = false) => {
+      handleSelectPage(targetPage);
+      if (openCsvUpload) setUploadOpen(true);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    },
+    [handleSelectPage],
+  );
+
+  const handleGoHome = useCallback(() => {
+    setView('landing');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', window.location.pathname);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  if (view === 'landing') {
+    return (
+      <LandingPage
+        simData={simData}
+        profileCount={profiles.length}
+        onEnterWorkspace={handleEnterWorkspace}
+      />
+    );
+  }
+
   return (
     <div className="er-app-shell">
       <Navbar
         activePage={page}
-        onSelectPage={setPage}
+        onSelectPage={handleSelectPage}
+        onGoHome={handleGoHome}
         profiles={profiles}
         selectedProfile={selectedProfile}
         onSelectProfile={handleSelectProfile}

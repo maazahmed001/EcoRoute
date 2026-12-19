@@ -41,3 +41,8 @@ cd web && npm run dev
 ```bash
 python -m pytest -q
 ```
+
+## Deploying to AWS Amplify Hosting (Frontend)
+This repository includes [amplify.yml](amplify.yml) preconfigured to build `web/` into `web/dist`. Connect `maazahmed001/EcoRoute` in the AWS Amplify Console on branch `main` (or `dev`) and Amplify will build automatically.
+
+Because Amplify Hosting serves static assets, deploy the FastAPI backend (`api/server.py`) separately (for example on AWS Lambda, Render Free Tier, or another HTTPS host) and set the `VITE_API_BASE_URL` environment variable in Amplify to that backend's base URL. CORS already permits `*.amplifyapp.com` origins plus any comma-separated origins in `ALLOWED_ORIGINS`.

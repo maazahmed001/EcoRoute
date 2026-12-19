@@ -342,17 +342,31 @@ export interface SavedPack {
   created_at: string;
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await fetch(apiUrl(url), init);
+  const contentType = res.headers.get('content-type') || '';
   if (!res.ok) {
     let msg = `Request failed (${res.status})`;
-    try {
-      const body = await res.json();
-      if (body?.detail) msg = String(body.detail);
-    } catch {
-      // keep default
+    if (contentType.includes('application/json')) {
+      try {
+        const body = await res.json();
+        if (body?.detail) msg = String(body.detail);
+      } catch {
+        // keep default
+      }
     }
     throw new Error(msg);
+  }
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      'EcoRoute backend API is unreachable at this URL. Configure VITE_API_BASE_URL to your FastAPI server.',
+    );
   }
   return (await res.json()) as T;
 }
@@ -460,7 +474,7 @@ export const api = {
   deletePack: (id: number) => apiFetch<{ deleted: boolean }>(`/api/packs/${id}`, { method: 'DELETE' }),
 
   downloadExport: async (kind: 'csv' | 'markdown', params: SimulationParams) => {
-    const res = await fetch(`/api/export/${kind}`, {
+    const res = await fetch(apiUrl(`/api/export/${kind}`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
